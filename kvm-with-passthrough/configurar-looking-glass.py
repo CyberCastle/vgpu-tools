@@ -203,6 +203,20 @@ def tmpfiles_rules(shmem_file):
     return "\n".join(rules) + "\n"
 
 
+def configure_cpu(domain):
+    cpu = domain.find("cpu")
+    if cpu is None:
+        cpu = ET.SubElement(domain, "cpu")
+    cpu.set("mode", "host-passthrough")
+    cpu.set("check", "none")
+    cpu.set("migratable", "off")
+    cpu.attrib.pop("match", None)
+    for element in list(cpu):
+        if element.tag in ("model", "vendor"):
+            cpu.remove(element)
+    return cpu
+
+
 def configure(args):
     name, domain, addresses = select_domain()
     domain_uuid = str(uuid.UUID(domain.findtext("uuid")))
@@ -222,7 +236,7 @@ def configure(args):
         args.memoria = choose_memory(32)
         device.find("size").text = str(args.memoria)
     if args.previsualizar:
-        for element in (device, *configure_spice(domain.find("devices"), port)):
+        for element in (configure_cpu(domain), device, *configure_spice(domain.find("devices"), port)):
             ET.indent(element)
             print(ET.tostring(element, encoding="unicode"))
         print(client)
@@ -249,6 +263,7 @@ def configure(args):
         if needs_attach:
             devices.append(device)
         configure_spice(devices, port)
+        configure_cpu(current)
         ET.ElementTree(current).write(xml, encoding="utf-8", xml_declaration=True)
 
         run("sudo", "install", "-m", "0644", "--", str(rule), str(installed_rule))
@@ -258,6 +273,7 @@ def configure(args):
         check_off(domain_uuid)
         run("sudo", *VIRSH, "define", "--validate", "--", str(xml))
 
+    print("CPU configurada en modo host-passthrough.")
     print("Instala o actualiza Looking Glass Host dentro de Windows y usa esta orden en Linux:")
     print(client)
 

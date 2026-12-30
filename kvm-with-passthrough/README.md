@@ -42,6 +42,8 @@ Para usar el menú interactivo, apaga por completo la VM y ejecuta el script sin
 ./kvm-with-passthrough/configurar-looking-glass.py
 ```
 
+La opción **Configurar una VM** aplica también `<cpu mode="host-passthrough" check="none" migratable="off"/>`. Conserva la topología, NUMA y las políticas de extensiones existentes. Así Windows puede acceder a las características de CPU que el anfitrión y KVM exponen, lo que puede ayudar a diagnosticar el aviso «Unsupported CPU» de Autodesk Fusion. Puedes comprobar las extensiones visibles en el invitado con `Coreinfo64.exe -f`. Este modo limita la migración entre anfitriones con procesadores distintos.
+
 El menú permite configurar una VM, cambiar la memoria de una VM configurada, retirar Looking Glass o instalar solo el cliente. Si hay varias VMs aptas para la operación, muestra un selector. Al configurar una VM nueva o cambiar la memoria, puedes elegir 32, 64, 128 o 256 MiB. Pulsa Enter en el selector de memoria para aceptar 32 MiB en una configuración nueva o conservar el tamaño actual en un ajuste.
 
 Para la configuración inicial, el script identifica la GPU de cada VM a partir de la clase de sus dispositivos PCI asignados en Linux. Si el cliente aún falta, lo instala antes de aplicar los cambios.
@@ -50,7 +52,7 @@ La configuración añade un dispositivo `ivshmem-plain` y crea una regla de `sys
 
 Si QEMU muestra `can't open backing store … Permission denied` después de usar una versión anterior del script, apaga la VM y vuelve a elegir **Configurar una VM**. El script reutiliza su dispositivo IVSHMEM y actualiza los permisos del archivo.
 
-Puedes revisar el XML y el comando del cliente sin instalar ni cambiar nada:
+Puedes revisar el XML de CPU, memoria compartida y SPICE, junto con el comando del cliente sin instalar ni cambiar nada:
 
 ```bash
 ./kvm-with-passthrough/configurar-looking-glass.py --previsualizar --memoria 64
